@@ -201,7 +201,11 @@ The Pi package loads the Superpowers skills and a small extension that injects t
 
 ## The Basic Workflow
 
-1. **brainstorming** - Activates before writing code. Refines rough ideas through questions, explores alternatives, presents design in sections for validation. Saves design document.
+Before selecting workflow skills, the agent first classifies task scale. Minimal direct tasks - style tweaks, copy edits, typo fixes, docs wording, simple config values, or other localized mechanical edits with no behavior/API/data/security/dependency/build impact - skip the heavyweight workflow and proceed with direct edits plus proportional verification.
+
+For non-minimal work, the basic workflow is:
+
+1. **brainstorming** - Activates before creative or ambiguous product work. Refines rough ideas through questions, explores alternatives, presents design in sections for validation. Saves design document.
 
 2. **using-git-worktrees** - Activates after design approval. Creates isolated workspace on new branch, runs project setup, verifies clean test baseline.
 
@@ -215,7 +219,7 @@ The Pi package loads the Superpowers skills and a small extension that injects t
 
 7. **finishing-a-development-branch** - Activates when tasks complete. Verifies tests, presents options (merge/PR/keep/discard), cleans up worktree.
 
-**The agent checks for relevant skills before any task.** Mandatory workflows, not suggestions.
+**The agent checks task scale and relevant skills before any task.** Non-minimal workflows are mandatory, not suggestions.
 
 ## What's Inside
 

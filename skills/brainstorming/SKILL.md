@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+description: "Use before creative or ambiguous product work: new features, components, user-visible behavior changes, or designs that need requirements or approach decisions. Do not use for minimal direct tasks such as style tweaks, copy edits, docs wording, simple config values, or localized mechanical changes."
 ---
 
 # Brainstorming Ideas Into Designs
@@ -9,13 +9,21 @@ Help turn ideas into fully formed designs and specs through natural collaborativ
 
 Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design and get user approval.
 
+## When Not To Use
+
+Do not use this skill for a minimal direct task where the request is concrete, localized, low-risk, and has no design decision for your human partner to approve.
+
+Examples: CSS color/spacing tweaks, copy or label edits, typo fixes, docs wording, simple config value changes, or other localized mechanical edits that do not change behavior, APIs, data, auth/security, persistence, dependencies, build/deploy, or test strategy.
+
+For those tasks, inspect the relevant context, make the edit directly, and run proportional verification. Use verification-before-completion before claiming the work is complete.
+
 <HARD-GATE>
-Do NOT invoke any implementation skill, write any code, scaffold any project, or take any implementation action until you have presented a design and the user has approved it. This applies to EVERY project regardless of perceived simplicity.
+For tasks that require this skill, do NOT invoke any implementation skill, write any code, scaffold any project, or take any implementation action until you have presented a design and the user has approved it.
 </HARD-GATE>
 
 ## Anti-Pattern: "This Is Too Simple To Need A Design"
 
-Every project goes through this process. A todo list, a single-function utility, a config change — all of them. "Simple" projects are where unexamined assumptions cause the most wasted work. The design can be short (a few sentences for truly simple projects), but you MUST present it and get approval.
+Small features still need design when requirements, behavior, or approach are being created or changed. A todo list, a new utility, or a config-driven behavior change can hide assumptions. Do not use "simple" to skip this skill for non-minimal work. The design can be short, but you MUST present it and get approval.
 
 ## Checklist
 
