@@ -4,17 +4,6 @@ Mypowers 是基于 [Superpowers](https://github.com/obra/superpowers) 改进而�
 
 原版 Superpowers 提供了一套面向 coding agent 的技能系统和工作流，让 agent 在开发时自动使用 brainstorming、planning、TDD、verification、code review 等技能。Mypowers 保留这些能力，但把默认行为调整得更适合个人日常开发：小任务不用再走完整复杂流程，严格流程只在真正有风险或复杂度时启用。
 
-## 为什么做这个 fork
-
-原版 Superpowers 更偏向通用项目和上游贡献流程，对个人使用来说有几个明显痛点：
-
-- 很小的修改也容易触发完整 brainstorming / plan / review 流程
-- PR 模板和贡献规则默认面向上游仓库
-- agent 容易把个人 fork 的改动误当成要提交给原项目
-- TDD、code review、full verification 的触发范围偏重
-- 对中文使用者来说，默认说明和交互习惯不够贴近日常
-
-Mypowers 的目标是：保留 Superpowers 的纪律性，但让流程按任务风险自动缩放。
 
 ## 核心改进
 
@@ -30,19 +19,8 @@ Mypowers 会先判断任务属于哪一档，再决定是否启用复杂流程�
 
 这样可以避免“小改动也被迫走大流程”的问题。
 
-### 2. 上游 PR 导向改为个人仓库导向
 
-这个 fork 默认服务于 `AkisySama/mypowers`，不是默认准备给 `obra/superpowers` 提 PR。
-
-当前规则是：
-
-- 默认不创建 PR
-- 默认不 push，除非明确要求
-- 默认集成到个人仓库的 `main`
-- 只有明确说要贡献上游时，才考虑 `obra/superpowers` 的 PR 流程
-- 个人 PR 模板已经简化，不再使用原项目严格模板
-
-### 3. 小任务跳过重型技能
+### 2. 小任务跳过重型技能
 
 Light 任务默认跳过这些重型 workflow：
 
@@ -54,7 +32,7 @@ Light 任务默认跳过这些重型 workflow：
 
 但仍然保留必要验证：比如检查 diff、frontmatter、语法、相关配置等。
 
-### 4. TDD 只用于行为变化
+### 3. TDD 只用于行为变化
 
 原版强调严格 TDD。Mypowers 调整为：
 
@@ -62,7 +40,7 @@ Light 任务默认跳过这些重型 workflow：
 - 纯样式、纯文案、纯文档、无运行时影响的配置：不强制 TDD
 - 不知道如何测试时，先设计可测试接口或向 Akisy 确认
 
-### 5. 验证强度按风险缩放
+### 4. 验证强度按风险缩放
 
 验证不是取消，而是按任务等级选择合适强度：
 
@@ -118,31 +96,8 @@ Mypowers 不是从零开始的新项目，而是基于 Superpowers 的个人工�
 
 - 任务流程更轻量
 - 默认中文和个人偏好
-- 默认面向个人仓库
-- 上游贡献流程变成显式例外
 - 小任务不会被强制套完整工程流程
 
-## 开发规则
-
-默认规则写在 `AGENTS.md` 和 `CLAUDE.md` 中。简要来说：
-
-- Light 任务可以直接在当前分支修改
-- Standard 任务视情况使用 `codex/` 分支
-- Strict 任务使用专门分支或 worktree
-- 不主动 push
-- 不主动创建 PR
-- 不主动准备 upstream PR
-- 完成前必须有与任务风险匹配的验证证据
-
-## 同步上游
-
-如果以后想同步原版 Superpowers，可以保留或添加 upstream remote：
-
-```bash
-git remote add upstream https://github.com/obra/superpowers.git
-```
-
-之后按需要从 upstream 拉取更新，再手动处理与个人修改的冲突。
 
 ## License
 
