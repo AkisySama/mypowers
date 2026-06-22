@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: Use when implementing any feature, bugfix, refactor, or behavior-changing production code before writing implementation code
+description: Use when implementing Standard or Strict feature work, bug fixes, risky refactors, or behavior-changing production code before writing implementation code
 ---
 
 # Test-Driven Development (TDD)
@@ -15,20 +15,20 @@ Write the test first. Watch it fail. Write minimal code to pass.
 
 ## When to Use
 
-**Always:**
+**Always for Standard and Strict tasks:**
 - New features
 - Bug fixes
 - Refactoring that can affect behavior
 - Behavior changes
 
-**Do not use for:**
+**Do not use for Light tasks:**
 - Visual-only style tweaks
 - Copy, docs, or typo-only edits
 - Localized mechanical config edits with no runtime behavior change
 
 For those tasks, run proportional verification instead.
 
-**Exceptions (ask your human partner):**
+**Exceptions (ask Akisy):**
 - Throwaway prototypes
 - Generated code
 - Configuration files that change runtime behavior
@@ -350,7 +350,7 @@ Can't check all boxes? You skipped TDD. Start over.
 
 | Problem | Solution |
 |---------|----------|
-| Don't know how to test | Write wished-for API. Write assertion first. Ask your human partner. |
+| Don't know how to test | Write wished-for API. Write assertion first. Ask Akisy. |
 | Test too complicated | Design too complicated. Simplify interface. |
 | Must mock everything | Code too coupled. Use dependency injection. |
 | Test setup huge | Extract helpers. Still complex? Simplify design. |
@@ -375,4 +375,4 @@ Behavior-changing production code → test exists and failed first
 Otherwise → not TDD
 ```
 
-No exceptions without your human partner's permission.
+No exceptions for applicable tasks without Akisy's permission.

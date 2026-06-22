@@ -1,6 +1,6 @@
 ---
 name: verification-before-completion
-description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
+description: Use when about to claim work is complete, fixed, or passing, before committing, pushing, merging, or reporting success
 ---
 
 # Verification Before Completion
@@ -19,14 +19,26 @@ Claiming work is complete without verification is dishonesty, not efficiency.
 NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
 ```
 
-If you haven't run the verification command in this message, you cannot claim it passes.
+If you haven't run the relevant verification for this task tier in this message, you cannot claim it passes.
+
+## Verification Scale
+
+Pick verification proportional to task risk:
+
+| Tier | Enough evidence before success claims |
+|------|---------------------------------------|
+| Light | Inspect diff, validate touched syntax/frontmatter/config, run a focused lint/check if available |
+| Standard | Run targeted tests or commands covering changed behavior, plus any cheap syntax/lint checks |
+| Strict | Run targeted tests, relevant full suites/builds, and verify requirements against the design/plan |
+
+Do not run a heavyweight full suite for a tiny non-behavior edit unless it is cheap and clearly relevant. Do run broader checks when behavior, data, security, auth, persistence, concurrency, dependencies, or build output changed.
 
 ## The Gate Function
 
 ```
 BEFORE claiming any status or expressing satisfaction:
 
-1. IDENTIFY: What command proves this claim?
+1. IDENTIFY: What command or check proves this claim at this task tier?
 2. RUN: Execute the FULL command (fresh, complete)
 3. READ: Full output, check exit code, count failures
 4. VERIFY: Does output confirm the claim?
@@ -48,12 +60,13 @@ Skip any step = lying, not verifying
 | Regression test works | Red-green cycle verified | Test passes once |
 | Agent completed | VCS diff shows changes | Agent reports "success" |
 | Requirements met | Line-by-line checklist | Tests passing |
+| Light edit complete | Diff/syntax/frontmatter/config check appropriate to touched files | Assuming because the edit is small |
 
 ## Red Flags - STOP
 
 - Using "should", "probably", "seems to"
 - Expressing satisfaction before verification ("Great!", "Perfect!", "Done!", etc.)
-- About to commit/push/PR without verification
+- About to commit/push/merge without verification
 - Trusting agent success reports
 - Relying on partial verification
 - Thinking "just this once"
@@ -93,6 +106,12 @@ Skip any step = lying, not verifying
 ❌ "Linter passed" (linter doesn't check compilation)
 ```
 
+**Light tasks:**
+```
+✅ [Inspect diff + focused syntax/frontmatter check] "Light edit verified"
+❌ "It was tiny, so no check needed"
+```
+
 **Requirements:**
 ```
 ✅ Re-read plan → Create checklist → Verify each → Report gaps or completion
@@ -108,7 +127,7 @@ Skip any step = lying, not verifying
 ## Why This Matters
 
 From 24 failure memories:
-- your human partner said "I don't believe you" - trust broken
+- Akisy said "I don't believe you" - trust broken
 - Undefined functions shipped - would crash
 - Missing requirements shipped - incomplete features
 - Time wasted on false completion → redirect → rework
@@ -120,7 +139,7 @@ From 24 failure memories:
 - ANY variation of success/completion claims
 - ANY expression of satisfaction
 - ANY positive statement about work state
-- Committing, PR creation, task completion
+- Committing, pushing, merging, task completion
 - Moving to next task
 - Delegating to agents
 

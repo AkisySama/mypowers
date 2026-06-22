@@ -1,25 +1,31 @@
 ---
 name: requesting-code-review
-description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
+description: Use for Strict work, risky Standard changes, major features, or when Akisy asks for review before merging
 ---
 
 # Requesting Code Review
 
 Dispatch a code reviewer subagent to catch issues before they cascade. The reviewer gets precisely crafted context for evaluation — never your session's history. This keeps the reviewer focused on the work product, not your thought process, and preserves your own context for continued work.
 
-**Core principle:** Review early, review often.
+**Core principle:** Review where risk justifies another set of eyes.
 
 ## When to Request Review
 
 **Mandatory:**
 - After each task in subagent-driven development
-- After completing major feature
-- Before merge to main
+- After completing a Strict task or major feature
+- Before merging risky behavior, data, security, auth, persistence, concurrency, dependency, or build changes
 
 **Optional but valuable:**
 - When stuck (fresh perspective)
 - Before refactoring (baseline check)
 - After fixing complex bug
+- For Standard tasks where the diff feels subtle or high leverage
+
+**Skip by default:**
+- Light tasks
+- Copy/docs/style-only changes
+- Localized mechanical edits with proportional verification already completed
 
 ## How to Request
 
@@ -84,13 +90,12 @@ You: [Fix progress indicators]
 - Get feedback, apply, continue
 
 **Ad-Hoc Development:**
-- Review before merge
+- Review before merging risky Standard or Strict work
 - Review when stuck
 
 ## Red Flags
 
 **Never:**
-- Skip review because "it's simple"
 - Ignore Critical issues
 - Proceed with unfixed Important issues
 - Argue with valid technical feedback

@@ -1,291 +1,149 @@
-# Superpowers
+# Mypowers
 
-Superpowers is a complete software development methodology for your coding agents, built on top of a set of composable skills and some initial instructions that make sure your agent uses them.
+Mypowers 是基于 [Superpowers](https://github.com/obra/superpowers) 改进而来的个人定制版。
 
+原版 Superpowers 提供了一套面向 coding agent 的技能系统和工作流，让 agent 在开发时自动使用 brainstorming、planning、TDD、verification、code review 等技能。Mypowers 保留这些能力，但把默认行为调整得更适合个人日常开发：小任务不用再走完整复杂流程，严格流程只在真正有风险或复杂度时启用。
 
-## We're Hiring!
+## 为什么做这个 fork
 
-We're hiring someone to help out full time with Superpowers community and code work. 
-You can read about the job at https://primeradiant.com/jobs/superpowers-community-engineer/
-If this sounds like someone you know, definitely send them our way.
+原版 Superpowers 更偏向通用项目和上游贡献流程，对个人使用来说有几个明显痛点：
 
-## Quickstart
+- 很小的修改也容易触发完整 brainstorming / plan / review 流程
+- PR 模板和贡献规则默认面向上游仓库
+- agent 容易把个人 fork 的改动误当成要提交给原项目
+- TDD、code review、full verification 的触发范围偏重
+- 对中文使用者来说，默认说明和交互习惯不够贴近日常
 
-Give your agent Superpowers: [Claude Code](#claude-code), [Antigravity](#antigravity), [Codex App](#codex-app), [Codex CLI](#codex-cli), [Cursor](#cursor), [Factory Droid](#factory-droid), [Gemini CLI](#gemini-cli), [GitHub Copilot CLI](#github-copilot-cli), [Kimi Code](#kimi-code), [OpenCode](#opencode), [Pi](#pi).
+Mypowers 的目标是：保留 Superpowers 的纪律性，但让流程按任务风险自动缩放。
 
-## How it works
+## 核心改进
 
-It starts from the moment you fire up your coding agent. As soon as it sees that you're building something, it *doesn't* just jump into trying to write code. Instead, it steps back and asks you what you're really trying to do. 
+### 1. 任务分级
 
-Once it's teased a spec out of the conversation, it shows it to you in chunks short enough to actually read and digest. 
+Mypowers 会先判断任务属于哪一档，再决定是否启用复杂流程。
 
-After you've signed off on the design, your agent puts together an implementation plan that's clear enough for an enthusiastic junior engineer with poor taste, no judgement, no project context, and an aversion to testing to follow. It emphasizes true red/green TDD, YAGNI (You Aren't Gonna Need It), and DRY. 
+| 等级 | 适用场景 | 默认处理方式 |
+|------|----------|--------------|
+| Light | 样式微调、文案修改、错别字、文档措辞、简单配置、局部机械修改 | 直接修改，然后做轻量验证 |
+| Standard | 小功能、小 bug、局部行为变化、少量相关文件 | 简短分析，直接实现，运行针对性测试 |
+| Strict | 架构调整、多步骤功能、数据/权限/安全/持久化/并发/依赖/build 变化、不明确故障 | 使用完整 brainstorming、planning、TDD、review 和更完整验证 |
 
-Next up, once you say "go", it launches a *subagent-driven-development* process, having agents work through each engineering task, inspecting and reviewing their work, and continuing forward. It's not uncommon for your agent to work autonomously for a couple hours at a time without deviating from the plan you put together.
+这样可以避免“小改动也被迫走大流程”的问题。
 
-There's a bunch more to it, but that's the core of the system. And because the skills trigger automatically, you don't need to do anything special. Your coding agent just has Superpowers.
+### 2. 上游 PR 导向改为个人仓库导向
 
-## Commercial Services
+这个 fork 默认服务于 `AkisySama/mypowers`，不是默认准备给 `obra/superpowers` 提 PR。
 
-If you're using Superpowers in enterprise and could benefit from commercial support, additional tooling, or managed spending, please don't hesitate to drop us a line at sales@primeradiant.com.
+当前规则是：
 
-## Installation
+- 默认不创建 PR
+- 默认不 push，除非明确要求
+- 默认集成到个人仓库的 `main`
+- 只有明确说要贡献上游时，才考虑 `obra/superpowers` 的 PR 流程
+- 个人 PR 模板已经简化，不再使用原项目严格模板
 
-Installation differs by harness. If you use more than one, install Superpowers separately for each one.
+### 3. 小任务跳过重型技能
 
-### Claude Code
+Light 任务默认跳过这些重型 workflow：
 
-Superpowers is available via the [official Claude plugin marketplace](https://claude.com/plugins/superpowers)
+- `brainstorming`
+- `writing-plans`
+- `subagent-driven-development`
+- `executing-plans`
+- `requesting-code-review`
 
-#### Official Marketplace
+但仍然保留必要验证：比如检查 diff、frontmatter、语法、相关配置等。
 
-- Install the plugin from Anthropic's official marketplace:
+### 4. TDD 只用于行为变化
 
-  ```bash
-  /plugin install superpowers@claude-plugins-official
-  ```
+原版强调严格 TDD。Mypowers 调整为：
 
-#### Superpowers Marketplace
+- 行为变化、bugfix、风险重构：继续使用 TDD
+- 纯样式、纯文案、纯文档、无运行时影响的配置：不强制 TDD
+- 不知道如何测试时，先设计可测试接口或向 Akisy 确认
 
-The Superpowers marketplace provides Superpowers and some other related plugins for Claude Code.
+### 5. 验证强度按风险缩放
 
-- Register the marketplace:
+验证不是取消，而是按任务等级选择合适强度：
 
-  ```bash
-  /plugin marketplace add obra/superpowers-marketplace
-  ```
+| 等级 | 验证方式 |
+|------|----------|
+| Light | 检查 diff，验证触及文件的语法、frontmatter、配置或格式 |
+| Standard | 运行覆盖改动行为的针对性测试或命令 |
+| Strict | 运行针对性测试、相关完整测试/build，并对照设计或计划检查需求 |
 
-- Install the plugin from this marketplace:
+## 主要改动文件
 
-  ```bash
-  /plugin install superpowers@superpowers-marketplace
-  ```
+- `AGENTS.md` / `CLAUDE.md`：个人 agent 规则，默认中文、个人仓库优先、任务分级
+- `.github/PULL_REQUEST_TEMPLATE.md`：个人 fork 简化 PR 模板
+- `skills/using-superpowers/SKILL.md`：加入 Light / Standard / Strict 分流
+- `skills/brainstorming/SKILL.md`：加入 Compact / Strict 模式
+- `skills/test-driven-development/SKILL.md`：TDD 只绑定行为变化
+- `skills/verification-before-completion/SKILL.md`：验证强度按任务等级缩放
+- `skills/requesting-code-review/SKILL.md`：code review 改为风险驱动
+- `skills/finishing-a-development-branch/SKILL.md`：默认个人仓库集成，不再默认 PR 上游
+- `skills/writing-plans/SKILL.md`：正式计划只用于 Strict 或明确多步骤任务
 
-### Antigravity
+## 使用方式
 
-Install Superpowers as a plugin from this repository:
+克隆这个仓库：
 
 ```bash
-agy plugin install https://github.com/obra/superpowers
+git clone https://github.com/AkisySama/mypowers.git
+cd mypowers
 ```
 
-Antigravity runs the plugin's session-start hook, so Superpowers is active from
-the first message. Reinstall with the same command to update.
+如果你的 agent 支持本地插件或 git 插件安装，请使用这个仓库地址，而不是原版 Superpowers 地址。
 
-### Codex App
+例如支持 git 地址的工具可以使用：
 
-Superpowers is available via the [official Codex plugin marketplace](https://github.com/openai/plugins).
+```text
+https://github.com/AkisySama/mypowers
+```
 
-- In the Codex app, click on Plugins in the sidebar.
-- You should see `Superpowers` in the Coding section.
-- Click the `+` next to Superpowers and follow the prompts.
+不同 agent 的插件安装方式不同。若通过官方 marketplace 安装，通常会安装原版 Superpowers，而不是这个个人 fork。
 
-### Codex CLI
+## 与原版 Superpowers 的关系
 
-Superpowers is available via the [official Codex plugin marketplace](https://github.com/openai/plugins).
+Mypowers 不是从零开始的新项目，而是基于 Superpowers 的个人工作流改造版。
 
-- Open the plugin search interface:
+保留的核心：
 
-  ```bash
-  /plugins
-  ```
+- 技能系统结构
+- session-start bootstrap
+- brainstorming / planning / TDD / verification / review 等核心技能
+- 多 agent / worktree / finishing 等流程能力
 
-- Search for Superpowers:
+主要变化：
 
-  ```bash
-  superpowers
-  ```
+- 任务流程更轻量
+- 默认中文和个人偏好
+- 默认面向个人仓库
+- 上游贡献流程变成显式例外
+- 小任务不会被强制套完整工程流程
 
-- Select `Install Plugin`.
+## 开发规则
 
-### Cursor
+默认规则写在 `AGENTS.md` 和 `CLAUDE.md` 中。简要来说：
 
-- In Cursor Agent chat, install from marketplace:
+- Light 任务可以直接在当前分支修改
+- Standard 任务视情况使用 `codex/` 分支
+- Strict 任务使用专门分支或 worktree
+- 不主动 push
+- 不主动创建 PR
+- 不主动准备 upstream PR
+- 完成前必须有与任务风险匹配的验证证据
 
-  ```text
-  /add-plugin superpowers
-  ```
+## 同步上游
 
-- Or search for "superpowers" in the plugin marketplace.
-
-### Factory Droid
-
-- Register the marketplace:
-
-  ```bash
-  droid plugin marketplace add https://github.com/obra/superpowers
-  ```
-
-- Install the plugin:
-
-  ```bash
-  droid plugin install superpowers@superpowers
-  ```
-
-### Gemini CLI
-
-- Install the extension:
-
-  ```bash
-  gemini extensions install https://github.com/obra/superpowers
-  ```
-
-- Update later:
-
-  ```bash
-  gemini extensions update superpowers
-  ```
-
-### GitHub Copilot CLI
-
-- Register the marketplace:
-
-  ```bash
-  copilot plugin marketplace add obra/superpowers-marketplace
-  ```
-
-- Install the plugin:
-
-  ```bash
-  copilot plugin install superpowers@superpowers-marketplace
-  ```
-
-### Kimi Code
-
-Superpowers is available in Kimi Code's plugin marketplace.
-
-- Open Kimi Code's plugin manager:
-
-  ```text
-  /plugins
-  ```
-
-- Go to `Marketplace` > `Superpowers` and install it.
-
-- Or install directly from this repository:
-
-  ```text
-  /plugins install https://github.com/obra/superpowers
-  ```
-
-- Detailed docs: [docs/README.kimi.md](docs/README.kimi.md)
-
-### OpenCode
-
-OpenCode uses its own plugin install; install Superpowers separately even if you
-already use it in another harness.
-
-- Tell OpenCode:
-
-  ```
-  Fetch and follow instructions from https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md
-  ```
-
-- Detailed docs: [docs/README.opencode.md](docs/README.opencode.md)
-
-### Pi
-
-Install Superpowers as a Pi package from this repository:
+如果以后想同步原版 Superpowers，可以保留或添加 upstream remote：
 
 ```bash
-pi install git:github.com/obra/superpowers
+git remote add upstream https://github.com/obra/superpowers.git
 ```
 
-For local development, run Pi with this checkout loaded as a temporary package:
-
-```bash
-pi -e /path/to/superpowers
-```
-
-The Pi package loads the Superpowers skills and a small extension that injects the `using-superpowers` bootstrap at session startup and again after compaction. Pi has native skills, so no compatibility `Skill` tool is required. Subagent and task-list tools remain optional Pi companion packages.
-
-## The Basic Workflow
-
-Before selecting workflow skills, the agent first classifies task scale. Minimal direct tasks - style tweaks, copy edits, typo fixes, docs wording, simple config values, or other localized mechanical edits with no behavior/API/data/security/dependency/build impact - skip the heavyweight workflow and proceed with direct edits plus proportional verification.
-
-For non-minimal work, the basic workflow is:
-
-1. **brainstorming** - Activates before creative or ambiguous product work. Refines rough ideas through questions, explores alternatives, presents design in sections for validation. Saves design document.
-
-2. **using-git-worktrees** - Activates after design approval. Creates isolated workspace on new branch, runs project setup, verifies clean test baseline.
-
-3. **writing-plans** - Activates with approved design. Breaks work into bite-sized tasks (2-5 minutes each). Every task has exact file paths, complete code, verification steps.
-
-4. **subagent-driven-development** or **executing-plans** - Activates with plan. Dispatches fresh subagent per task with two-stage review (spec compliance, then code quality), or executes in batches with human checkpoints.
-
-5. **test-driven-development** - Activates during implementation. Enforces RED-GREEN-REFACTOR: write failing test, watch it fail, write minimal code, watch it pass, commit. Deletes code written before tests.
-
-6. **requesting-code-review** - Activates between tasks. Reviews against plan, reports issues by severity. Critical issues block progress.
-
-7. **finishing-a-development-branch** - Activates when tasks complete. Verifies tests, presents options (merge/PR/keep/discard), cleans up worktree.
-
-**The agent checks task scale and relevant skills before any task.** Non-minimal workflows are mandatory, not suggestions.
-
-## What's Inside
-
-### Skills Library
-
-**Testing**
-- **test-driven-development** - RED-GREEN-REFACTOR cycle (includes testing anti-patterns reference)
-
-**Debugging**
-- **systematic-debugging** - 4-phase root cause process (includes root-cause-tracing, defense-in-depth, condition-based-waiting techniques)
-- **verification-before-completion** - Ensure it's actually fixed
-
-**Collaboration** 
-- **brainstorming** - Socratic design refinement
-- **writing-plans** - Detailed implementation plans
-- **executing-plans** - Batch execution with checkpoints
-- **dispatching-parallel-agents** - Concurrent subagent workflows
-- **requesting-code-review** - Pre-review checklist
-- **receiving-code-review** - Responding to feedback
-- **using-git-worktrees** - Parallel development branches
-- **finishing-a-development-branch** - Merge/PR decision workflow
-- **subagent-driven-development** - Fast iteration with two-stage review (spec compliance, then code quality)
-
-**Meta**
-- **writing-skills** - Create new skills following best practices (includes testing methodology)
-- **using-superpowers** - Introduction to the skills system
-
-## Philosophy
-
-- **Test-Driven Development** - Write tests first, always
-- **Systematic over ad-hoc** - Process over guessing
-- **Complexity reduction** - Simplicity as primary goal
-- **Evidence over claims** - Verify before declaring success
-
-Read [the original release announcement](https://blog.fsck.com/2025/10/09/superpowers/).
-
-## Contributing
-
-The general contribution process for Superpowers is below. Keep in mind that we don't generally accept contributions of new skills and that any updates to skills must work across all of the coding agents we support.
-
-1. Fork the repository
-2. Switch to the 'dev' branch
-3. Create a branch for your work
-4. Follow the `writing-skills` skill for creating and testing new and modified skills
-5. Submit a PR, being sure to fill in the pull request template.
-
-Skill-behavior tests use the drill eval harness from [superpowers-evals](https://github.com/prime-radiant-inc/superpowers-evals/), cloned into `evals/` — see `evals/README.md` for setup. Plugin-infrastructure tests live at `tests/` and run via the relevant `run-*.sh` or `npm test`.
-
-See `skills/writing-skills/SKILL.md` for the complete guide.
-
-## Updating
-
-Superpowers updates are somewhat coding-agent dependent, but are often automatic.
+之后按需要从 upstream 拉取更新，再手动处理与个人修改的冲突。
 
 ## License
 
-MIT License - see LICENSE file for details
-
-## Visual companion telemetry
-
-Because skills and plugins don't provide any feedback to creators, we have no idea how many of you are using Superpowers. By default, the Prime Radiant logo on brainstorming's optional visual companion feature is loaded from our website. It includes the version of Superpowers in use. It does not include any details about your project, prompt, or coding agent. We don't see your clicks or anything about what you're building. This helps us have a rough idea of how many folks are using Superpowers and which version of Superpowers they're using. It's 100% optional. To disable this, set the environment variable `SUPERPOWERS_DISABLE_TELEMETRY` to any true value. Superpowers also honors Claude Code's `DISABLE_TELEMETRY` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` opt-outs.
-
-## Community
-
-Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of the folks at [Prime Radiant](https://primeradiant.com).
-
-- **Discord**: [Join us](https://discord.gg/35wsABTejz) for community support, questions, and sharing what you're building with Superpowers
-- **Issues**: https://github.com/obra/superpowers/issues
-- **Release announcements**: [Sign up](https://primeradiant.com/superpowers/) to get notified about new versions
+MIT License。原项目 Superpowers 同样使用 MIT License。

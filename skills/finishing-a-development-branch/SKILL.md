@@ -1,241 +1,142 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - guides completion of development work by presenting structured options for merge, PR, or cleanup
+description: Use when branch-based implementation is complete and Akisy needs local merge, push, keep, or discard options
 ---
 
-# Finishing a Development Branch
+# Finishing A Development Branch
 
 ## Overview
 
-Guide completion of development work by presenting clear options and handling chosen workflow.
+Finish branch-based work for this personal fork. Default to local integration, not PR creation.
 
-**Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
+**Core principle:** verify proportionally, detect environment, present personal-repo options, execute only the chosen action.
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
-## The Process
+## Step 1: Verify Proportionally
 
-### Step 1: Verify Tests
+Run verification appropriate to task tier:
 
-**Before presenting options, verify tests pass:**
+| Tier | Verification before finishing |
+|------|-------------------------------|
+| Light | Diff inspection plus focused syntax/frontmatter/config check |
+| Standard | Targeted tests or commands covering changed behavior |
+| Strict | Targeted tests plus relevant full suite/build and requirements check |
 
-```bash
-# Run project's test suite
-npm test / cargo test / pytest / go test ./...
-```
+If verification fails, stop and report the failures. Do not merge, push, or discard.
 
-**If tests fail:**
-```
-Tests failing (<N> failures). Must fix before completing:
-
-[Show failures]
-
-Cannot proceed with merge/PR until tests pass.
-```
-
-Stop. Don't proceed to Step 2.
-
-**If tests pass:** Continue to Step 2.
-
-### Step 2: Detect Environment
-
-**Determine workspace state before presenting options:**
+## Step 2: Detect Environment
 
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
+BRANCH=$(git branch --show-current)
 ```
 
-This determines which menu to show and how cleanup works:
+Interpretation:
 
-| State | Menu | Cleanup |
-|-------|------|---------|
-| `GIT_DIR == GIT_COMMON` (normal repo) | Standard 4 options | No worktree to clean up |
-| `GIT_DIR != GIT_COMMON`, named branch | Standard 4 options | Provenance-based (see Step 6) |
-| `GIT_DIR != GIT_COMMON`, detached HEAD | Reduced 3 options (no merge) | No cleanup (externally managed) |
+| State | Meaning |
+|-------|---------|
+| `GIT_DIR == GIT_COMMON` | Normal repo checkout |
+| `GIT_DIR != GIT_COMMON`, named branch | Linked worktree |
+| `GIT_DIR != GIT_COMMON`, detached HEAD | Externally managed workspace |
 
-### Step 3: Determine Base Branch
+## Step 3: Determine Base Branch
+
+Prefer this repo's personal `main` unless Akisy said otherwise:
 
 ```bash
-# Try common base branches
 git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null
 ```
 
-Or ask: "This branch split from main - is that correct?"
+Ask only if the base branch is genuinely unclear.
 
-### Step 4: Present Options
+## Step 4: Present Options
 
-**Normal repo and named-branch worktree — present exactly these 4 options:**
+For a normal repo or named-branch worktree, present:
 
-```
-Implementation complete. What would you like to do?
+```text
+Work verified. What would you like to do?
 
-1. Merge back to <base-branch> locally
-2. Push and create a Pull Request
-3. Keep the branch as-is (I'll handle it later)
-4. Discard this work
+1. Merge locally into <base-branch>
+2. Keep the branch as-is
+3. Push this branch to origin
+4. Open a PR inside AkisySama/mypowers
+5. Discard this work
 
 Which option?
 ```
 
-**Detached HEAD — present exactly these 3 options:**
+For detached HEAD, present:
 
-```
-Implementation complete. You're on a detached HEAD (externally managed workspace).
+```text
+Work verified. This workspace is detached.
 
-1. Push as new branch and create a Pull Request
-2. Keep as-is (I'll handle it later)
+1. Create a branch here and keep it
+2. Create a branch and push it to origin
 3. Discard this work
 
 Which option?
 ```
 
-**Don't add explanation** - keep options concise.
+Do not include upstream `obra/superpowers` PR options unless Akisy explicitly asks for upstream contribution.
 
-### Step 5: Execute Choice
+## Step 5: Execute Choice
 
-#### Option 1: Merge Locally
+### Merge Locally
 
 ```bash
-# Get main repo root for CWD safety
-MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
-cd "$MAIN_ROOT"
-
-# Merge first — verify success before removing anything
-git checkout <base-branch>
-git pull
+git switch <base-branch>
 git merge <feature-branch>
-
-# Verify tests on merged result
-<test command>
-
-# Only after merge succeeds: cleanup worktree (Step 6), then delete branch
 ```
 
-Then: Cleanup worktree (Step 6), then delete branch:
+Run post-merge verification at the same tier. Only delete a branch after merge and verification succeed.
+
+### Keep Branch
+
+Report the branch name and current path. Do not clean up anything.
+
+### Push Branch
 
 ```bash
-git branch -d <feature-branch>
-```
-
-#### Option 2: Push and Create PR
-
-```bash
-# Push branch
 git push -u origin <feature-branch>
 ```
 
-**Do NOT clean up worktree** — user needs it alive to iterate on PR feedback.
+Do not create a PR unless Akisy asks.
 
-#### Option 3: Keep As-Is
+### Open Personal PR
 
-Report: "Keeping branch <name>. Worktree preserved at <path>."
+Push the branch, then open a PR against `AkisySama/mypowers:<base-branch>`. Use the personal PR template. Do not target `obra/superpowers`.
 
-**Don't cleanup worktree.**
+### Discard Work
 
-#### Option 4: Discard
+Confirm first:
 
-**Confirm first:**
-```
+```text
 This will permanently delete:
 - Branch <name>
-- All commits: <commit-list>
-- Worktree at <path>
+- Commits <commit-range>
+- Worktree <path> if this is a managed worktree
 
 Type 'discard' to confirm.
 ```
 
-Wait for exact confirmation.
-
-If confirmed:
-```bash
-MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
-cd "$MAIN_ROOT"
-```
-
-Then: Cleanup worktree (Step 6), then force-delete branch:
-```bash
-git branch -D <feature-branch>
-```
-
-### Step 6: Cleanup Workspace
-
-**Only runs for Options 1 and 4.** Options 2 and 3 always preserve the worktree.
-
-```bash
-GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
-GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
-WORKTREE_PATH=$(git rev-parse --show-toplevel)
-```
-
-**If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
-
-**If worktree path is under `.worktrees/` or `worktrees/`:** Superpowers created this worktree — we own cleanup.
-
-```bash
-MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
-cd "$MAIN_ROOT"
-git worktree remove "$WORKTREE_PATH"
-git worktree prune  # Self-healing: clean up any stale registrations
-```
-
-**Otherwise:** The host environment (harness) owns this workspace. Do NOT remove it. If your platform provides a workspace-exit tool, use it. Otherwise, leave the workspace in place.
-
-## Quick Reference
-
-| Option | Merge | Push | Keep Worktree | Cleanup Branch |
-|--------|-------|------|---------------|----------------|
-| 1. Merge locally | yes | - | - | yes |
-| 2. Create PR | - | yes | yes | - |
-| 3. Keep as-is | - | - | yes | - |
-| 4. Discard | - | - | - | yes (force) |
+Wait for exact confirmation. Then remove the worktree if it is under `.worktrees/` or `worktrees/`, and delete the branch.
 
 ## Common Mistakes
 
-**Skipping test verification**
-- **Problem:** Merge broken code, create failing PR
-- **Fix:** Always verify tests before offering options
-
-**Open-ended questions**
-- **Problem:** "What should I do next?" is ambiguous
-- **Fix:** Present exactly 4 structured options (or 3 for detached HEAD)
-
-**Cleaning up worktree for Option 2**
-- **Problem:** Remove worktree user needs for PR iteration
-- **Fix:** Only cleanup for Options 1 and 4
-
-**Deleting branch before removing worktree**
-- **Problem:** `git branch -d` fails because worktree still references the branch
-- **Fix:** Merge first, remove worktree, then delete branch
-
-**Running git worktree remove from inside the worktree**
-- **Problem:** Command fails silently when CWD is inside the worktree being removed
-- **Fix:** Always `cd` to main repo root before `git worktree remove`
-
-**Cleaning up harness-owned worktrees**
-- **Problem:** Removing a worktree the harness created causes phantom state
-- **Fix:** Only clean up worktrees under `.worktrees/` or `worktrees/`
-
-**No confirmation for discard**
-- **Problem:** Accidentally delete work
-- **Fix:** Require typed "discard" confirmation
+| Mistake | Fix |
+|---------|-----|
+| Treating personal work as upstream PR prep | Default to local merge or personal repo PR only |
+| Running full suites for Light tasks | Use proportional verification |
+| Pushing without request | Push only when selected or explicitly requested |
+| Removing harness-owned worktrees | Only clean up worktrees under `.worktrees/` or `worktrees/` |
+| Discarding without confirmation | Require typed `discard` |
 
 ## Red Flags
 
-**Never:**
-- Proceed with failing tests
-- Merge without verifying tests on result
-- Delete work without confirmation
-- Force-push without explicit request
-- Remove a worktree before confirming merge success
-- Clean up worktrees you didn't create (provenance check)
-- Run `git worktree remove` from inside the worktree
-
-**Always:**
-- Verify tests before offering options
-- Detect environment before presenting menu
-- Present exactly 4 options (or 3 for detached HEAD)
-- Get typed confirmation for Option 4
-- Clean up worktree for Options 1 & 4 only
-- `cd` to main repo root before worktree removal
-- Run `git worktree prune` after removal
+- Upstream PR target appears without explicit request
+- Push happens without Akisy asking or choosing a push option
+- Merge happens before verification
+- Branch/worktree deletion happens before merge success
+- Light task gets turned into a heavyweight finish ceremony
